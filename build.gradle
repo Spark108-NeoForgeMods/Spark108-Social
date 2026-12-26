@@ -19,9 +19,26 @@ mod.configure {
     artifacts { sources { publishToRepositories() } }
 }
 
+def economyJar = 'Spark108-EconomyApi-1.0.0.jar'
+def sharedEconomy = file("../artifacts/$economyJar")
+def localEconomy = file("../Spark108-EconomyAPI/build/libs/$economyJar")
+
 dependencies {
-    compileOnly files('../Spark108-EconomyApi/build/libs/Spark108-EconomyApi-1.0.0.jar')
+    implementation files(providers.gradleProperty('spark108CoreJar')
+            .orElse('../Spark108-Core/build/libs/Spark108-Core-neoforge-1.21.1-1.3.0.jar').get())
+    compileOnly files(providers.gradleProperty('spark108EconomyJar')
+            .orElse((sharedEconomy.isFile() ? sharedEconomy : localEconomy).path).get())
     compileOnly 'net.luckperms:api:5.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
+test {
+    useJUnitPlatform()
+    workingDir = temporaryDir
 }
 
 tasks.withType(JavaExec).configureEach { standardInput = System.in }

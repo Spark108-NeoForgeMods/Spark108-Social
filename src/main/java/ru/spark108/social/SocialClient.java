@@ -115,7 +115,7 @@ public final class SocialClient {
         }
         float blockEdge = maxEdge / HALO_TEXT_SCALE + HALO_SIDE_GAP;
         float blockLeft = position.isLeft() ? -blockEdge - maxWidth : blockEdge;
-        HaloAlignment alignment = serverAlignments.getOrDefault(position, SocialConfig.alignment(position));
+        HaloAlignment alignment = serverAlignments.getOrDefault(position, HaloAlignment.CONTOUR);
         pose.pushPose();
         pose.translate(0, anchor, 0);
         pose.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());

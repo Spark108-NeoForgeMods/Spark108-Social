@@ -6,6 +6,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -24,7 +26,7 @@ public final class SocialMod {
             () -> IMenuTypeExtension.create(TradeMenu::new));
 
     public SocialMod(IEventBus modBus) {
-        SocialConfig.load();
+        SocialConfig.register(FMLPaths.CONFIGDIR.get(), SocialMod::syncSettings);
         MENUS.register(modBus);
         modBus.addListener(this::registerPackets);
         NeoForge.EVENT_BUS.addListener(TradeManager::onServerTick);
@@ -45,8 +47,18 @@ public final class SocialMod {
 
     private void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
-            PacketDistributor.sendToPlayer(player, new SocialPackets.ClientSettings(
-                    SocialConfig.spectatorInteraction(), SocialConfig.alignments()));
+            PacketDistributor.sendToPlayer(player, SocialConfig.settings());
+    }
+
+    private static void syncSettings() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        server.execute(() -> {
+            var settings = SocialConfig.settings();
+            for (var player : server.getPlayerList().getPlayers()) {
+                PacketDistributor.sendToPlayer(player, settings);
+            }
+        });
     }
 
     private void registerPackets(RegisterPayloadHandlersEvent event) {
