@@ -37,6 +37,18 @@ class SocialConfigTest {
         ConfigTestAccess.initialize(root);
         SocialConfig.register(root, updates::incrementAndGet);
         var section = ConfigManager.get("social");
+        var label = ConfigTestAccess.catalogLabel(section);
+        assertEquals("Взаимодействие с игроками", label.title());
+        assertFalse(label.description().isEmpty());
+        var file = ConfigTestAccess.open(section);
+        assertEquals(section.getKeys(), file.labels.keySet());
+        assertEquals(section.getKeys(), file.values().keySet());
+        var titles = new java.util.HashSet<String>();
+        file.labels.values().forEach(field -> {
+            assertFalse(field.title().isBlank());
+            assertFalse(field.description().isBlank());
+            assertTrue(titles.add(field.title()));
+        });
         assertEquals(7, section.getKeys().size());
         assertTrue(SocialConfig.spectatorInteraction());
         assertEquals(List.of(RIGHT, LEFT, CENTER, RIGHT, CONTOUR, LEFT), SocialConfig.settings().alignments());

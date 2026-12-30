@@ -25,7 +25,7 @@ def localEconomy = file("../Spark108-EconomyAPI/build/libs/$economyJar")
 
 dependencies {
     implementation files(providers.gradleProperty('spark108CoreJar')
-            .orElse('../Spark108-Core/build/libs/Spark108-Core-neoforge-1.21.1-1.3.0.jar').get())
+            .orElse('../Spark108-Core/build/libs/Spark108-Core-neoforge-1.21.1-1.6.0.jar').get())
     compileOnly files(providers.gradleProperty('spark108EconomyJar')
             .orElse((sharedEconomy.isFile() ? sharedEconomy : localEconomy).path).get())
     compileOnly 'net.luckperms:api:5.4'

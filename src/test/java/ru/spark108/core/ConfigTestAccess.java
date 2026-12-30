@@ -8,6 +8,15 @@ public final class ConfigTestAccess {
         ConfigManager.initialize(root);
     }
 
+    public static ConfigurationSection.Display catalogLabel(ConfigurationSection section) {
+        return ConfigEditor.decode(ConfigEditor.catalog(id -> id)).labels.get(section.address());
+    }
+
+    public static ConfigEditor.Response open(ConfigurationSection section) {
+        String request = ConfigEditor.request(section.address(), -1, null, null);
+        return ConfigEditor.decode(ConfigEditor.handle(true, request));
+    }
+
     public static void reset(ConfigurationSection section, String key) throws IOException {
         section.reset(key);
     }

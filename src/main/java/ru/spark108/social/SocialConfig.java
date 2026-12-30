@@ -16,13 +16,17 @@ import java.util.Arrays;
 
 final class SocialConfig {
     private static final String SPECTATOR = "allow_spectator_interaction";
-    private static final ConfigurationSection CONFIG = new ConfigurationSection("social").add(SPECTATOR, false);
+    private static final ConfigurationSection CONFIG = new ConfigurationSection("social")
+            .describe("Взаимодействие с игроками", "Доступ наблюдателей к меню и выравнивание подписей вокруг игрока.")
+            .add(SPECTATOR, false, "Доступ наблюдателей",
+                    "Разрешает наблюдателям открывать меню игрока, переводить деньги и обмениваться предметами при наличии прав.");
 
     private SocialConfig() {}
 
     static void register(Path directory, Runnable onChange) {
         for (HaloPosition position : HaloPosition.values()) {
-            CONFIG.add(key(position), HaloAlignment.CONTOUR);
+            CONFIG.add(key(position), HaloAlignment.CONTOUR, title(position),
+                    "Режим contour повторяет контур игрока, center выравнивает строки по центру, left и right — по левому и правому краю.");
         }
         try {
             migrate(directory.resolve("spark108/social"));
@@ -35,6 +39,17 @@ final class SocialConfig {
 
     private static String key(HaloPosition position) {
         return "halo_" + position.configKey();
+    }
+
+    private static String title(HaloPosition position) {
+        return switch (position) {
+            case HEAD_LEFT -> "Подписи слева от головы";
+            case HEAD_RIGHT -> "Подписи справа от головы";
+            case BODY_LEFT -> "Подписи слева от туловища";
+            case BODY_RIGHT -> "Подписи справа от туловища";
+            case LEGS_LEFT -> "Подписи слева от ног";
+            case LEGS_RIGHT -> "Подписи справа от ног";
+        };
     }
 
     static void migrate(Path directory) throws IOException {
